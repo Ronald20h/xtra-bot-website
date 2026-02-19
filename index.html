@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Xtra System | بوت ديسكورد متطور</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#060912;--surface:#0a0f1e;--card:#0d1428;--card2:#111b35;
+  --border:#1a2845;--accent:#5865F2;--accent2:#00d4ff;--accent3:#ff6b6b;
+  --green:#43b581;--gold:#f5a623;--text:#e8edf8;--muted:#5a7099;
+  --glow:rgba(88,101,242,0.4);
+}
+html{scroll-behavior:smooth}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;line-height:1.6}
+.bg-grid{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(88,101,242,0.05) 1px,transparent 1px),linear-gradient(90deg,rgba(88,101,242,0.05) 1px,transparent 1px);background-size:70px 70px}
+.bg-orb1{position:fixed;top:-200px;right:-200px;width:700px;height:700px;background:radial-gradient(circle,rgba(88,101,242,0.15),transparent 70%);pointer-events:none;z-index:0;animation:float1 8s ease-in-out infinite}
+.bg-orb2{position:fixed;bottom:-200px;left:-200px;width:600px;height:600px;background:radial-gradient(circle,rgba(0,212,255,0.1),transparent 70%);pointer-events:none;z-index:0;animation:float2 10s ease-in-out infinite}
+@keyframes float1{0%,100%{transform:translate(0,0)}50%{transform:translate(-30px,30px)}}
+@keyframes float2{0%,100%{transform:translate(0,0)}50%{transform:translate(30px,-30px)}}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:16px 5%;background:rgba(6,9,18,0.9);backdrop-filter:blur(24px);border-bottom:1px solid var(--border)}
+.nav-logo{display:flex;align-items:center;gap:12px;font-weight:900;font-size:1.25rem;text-decoration:none;color:var(--text)}
+.logo-box{width:40px;height:40px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;box-shadow:0 0 24px var(--glow)}
+.nav-links{display:flex;gap:4px;list-style:none;align-items:center}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:0.88rem;font-weight:600;padding:8px 12px;border-radius:8px;transition:all 0.2s}
+.nav-links a:hover{color:var(--text);background:rgba(88,101,242,0.15)}
+.nav-right{display:flex;gap:10px;align-items:center}
+.lang-btn{background:var(--card2);border:1px solid var(--border);color:var(--text);padding:8px 16px;border-radius:8px;cursor:pointer;font-family:'Cairo',sans-serif;font-weight:700;font-size:0.85rem;transition:all 0.2s}
+.lang-btn:hover{border-color:var(--accent);color:var(--accent)}
+.nav-cta{background:linear-gradient(135deg,var(--accent),#7289da);color:#fff;padding:9px 20px;border-radius:9px;font-weight:700;font-size:0.9rem;text-decoration:none;box-shadow:0 0 20px var(--glow);transition:all 0.2s}
+.nav-cta:hover{transform:translateY(-2px);box-shadow:0 0 36px var(--glow)}
+
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px 5% 80px;position:relative;z-index:1}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(88,101,242,0.12);border:1px solid rgba(88,101,242,0.3);color:var(--accent2);padding:8px 18px;border-radius:100px;font-size:0.85rem;font-weight:700;margin-bottom:32px;animation:fadeUp 0.6s ease both}
+.pulse-dot{width:8px;height:8px;background:var(--green);border-radius:50%;box-shadow:0 0 8px var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.7)}}
+.hero h1{font-size:clamp(2.8rem,8vw,6rem);font-weight:900;line-height:1.05;margin-bottom:24px;animation:fadeUp 0.7s 0.1s ease both}
+.gradient-text{background:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 50%,var(--gold) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{font-size:1.15rem;color:var(--muted);max-width:620px;margin-bottom:44px;animation:fadeUp 0.7s 0.2s ease both}
+.hero-btns{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;animation:fadeUp 0.7s 0.3s ease both}
+.btn-primary{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,var(--accent),#7289da);color:#fff;padding:14px 32px;border-radius:12px;font-weight:700;font-size:1rem;text-decoration:none;box-shadow:0 0 30px var(--glow);transition:all 0.25s}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 8px 40px var(--glow)}
+.btn-secondary{display:inline-flex;align-items:center;gap:10px;background:transparent;border:1.5px solid var(--border);color:var(--text);padding:14px 32px;border-radius:12px;font-weight:700;font-size:1rem;text-decoration:none;transition:all 0.25s}
+.btn-secondary:hover{border-color:var(--accent2);color:var(--accent2);background:rgba(0,212,255,0.05)}
+
+.stats-bar{position:relative;z-index:1;display:flex;margin:0 5%;background:var(--card);border:1px solid var(--border);border-radius:20px;overflow:hidden}
+.stat-item{flex:1;padding:32px 20px;text-align:center;border-left:1px solid var(--border);position:relative;overflow:hidden;transition:background 0.3s}
+.stat-item:last-child{border-left:none}
+.stat-item:hover{background:var(--card2)}
+.stat-item::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent2));transform:scaleX(0);transition:transform 0.3s;transform-origin:right}
+.stat-item:hover::before{transform:scaleX(1);transform-origin:left}
+.stat-num{font-size:2.2rem;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;display:block;margin-bottom:4px}
+.stat-label{font-size:0.85rem;color:var(--muted);font-weight:600}
+
+section{position:relative;z-index:1;padding:100px 5%}
+.section-tag{display:inline-flex;align-items:center;gap:8px;color:var(--accent2);font-size:0.78rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px}
+.section-tag::before{content:'';width:20px;height:2px;background:var(--accent2)}
+h2{font-size:clamp(1.8rem,4vw,3rem);font-weight:900;margin-bottom:16px;line-height:1.1}
+.section-sub{color:var(--muted);font-size:1rem;margin-bottom:60px;max-width:600px}
+.text-center{text-align:center}
+.text-center .section-sub{margin-left:auto;margin-right:auto}
+
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:20px}
+.feature-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;transition:all 0.3s;position:relative;overflow:hidden}
+.feature-card::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(88,101,242,0.06),transparent);opacity:0;transition:opacity 0.3s}
+.feature-card:hover{border-color:var(--accent);transform:translateY(-5px);box-shadow:0 20px 60px rgba(88,101,242,0.2)}
+.feature-card:hover::after{opacity:1}
+.feat-icon{width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin-bottom:20px}
+.feat-icon.purple{background:rgba(88,101,242,0.15)}
+.feat-icon.cyan{background:rgba(0,212,255,0.15)}
+.feat-icon.red{background:rgba(255,107,107,0.15)}
+.feat-icon.green{background:rgba(67,181,129,0.15)}
+.feat-icon.gold{background:rgba(245,166,35,0.15)}
+.feat-icon.pink{background:rgba(235,69,158,0.15)}
+.feature-card h3{font-size:1.05rem;font-weight:700;margin-bottom:8px}
+.feature-card p{color:var(--muted);font-size:0.88rem;line-height:1.7}
+
+.commands-section{background:var(--surface)}
+.cmd-filter{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:40px}
+.filter-btn{background:var(--card);border:1px solid var(--border);color:var(--muted);padding:9px 20px;border-radius:100px;cursor:pointer;font-family:'Cairo',sans-serif;font-size:0.85rem;font-weight:700;transition:all 0.2s}
+.filter-btn:hover,.filter-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.commands-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.cmd-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px 20px;transition:all 0.2s}
+.cmd-card:hover{border-color:var(--accent);background:var(--card2)}
+.cmd-name{font-family:'JetBrains Mono',monospace;font-size:0.92rem;font-weight:700;color:var(--accent2);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.cmd-prefix{color:var(--accent);opacity:0.7}
+.cmd-desc{color:var(--muted);font-size:0.82rem;line-height:1.6}
+.cmd-tag{display:inline-block;font-size:0.7rem;font-weight:700;padding:2px 8px;border-radius:100px;margin-top:8px}
+.tag-mod{background:rgba(255,107,107,0.15);color:var(--accent3)}
+.tag-ticket{background:rgba(67,181,129,0.15);color:var(--green)}
+.tag-admin{background:rgba(245,166,35,0.15);color:var(--gold)}
+.tag-fun{background:rgba(88,101,242,0.15);color:var(--accent)}
+.tag-protect{background:rgba(235,69,158,0.15);color:#eb459e}
+.tag-info{background:rgba(0,212,255,0.15);color:var(--accent2)}
+
+.ticket-wrap{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.ticket-steps{display:flex;flex-direction:column;gap:20px}
+.ticket-step{display:flex;gap:16px;align-items:flex-start;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;transition:all 0.3s}
+.ticket-step:hover{border-color:var(--green);transform:translateX(-5px)}
+.step-num{min-width:36px;height:36px;background:linear-gradient(135deg,var(--green),#2ecc71);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:0.9rem;color:#000}
+.step-content h4{font-size:0.95rem;font-weight:700;margin-bottom:4px}
+.step-content p{color:var(--muted);font-size:0.85rem}
+.ticket-demo{background:var(--card);border:1px solid var(--border);border-radius:20px;overflow:hidden}
+.demo-header{background:#202225;padding:16px 20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border)}
+.demo-badge{background:rgba(67,181,129,0.2);color:var(--green);font-size:0.7rem;padding:2px 8px;border-radius:100px;font-weight:700;margin-right:auto}
+.demo-body{padding:20px}
+.demo-embed{border-right:4px solid var(--green);background:rgba(67,181,129,0.05);border-radius:4px;padding:16px;margin-bottom:16px}
+.demo-embed-title{font-weight:700;font-size:0.95rem;color:var(--green);margin-bottom:6px}
+.demo-embed-desc{color:var(--muted);font-size:0.85rem}
+.demo-btn-row{display:flex;gap:10px;flex-wrap:wrap}
+.demo-btn{background:var(--accent);color:#fff;padding:9px 18px;border-radius:6px;font-size:0.85rem;font-weight:700;cursor:pointer;transition:opacity 0.2s;border:none;font-family:'Cairo',sans-serif}
+.demo-btn:hover{opacity:0.8}
+.demo-btn.ghost{background:var(--card2);color:var(--text)}
+
+.protect-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.protect-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px;text-align:center;transition:all 0.3s}
+.protect-card:hover{border-color:var(--accent3);transform:translateY(-5px);box-shadow:0 20px 40px rgba(255,107,107,0.15)}
+.protect-icon{font-size:2.4rem;margin-bottom:14px;display:block}
+.protect-card h3{font-size:1rem;font-weight:700;margin-bottom:8px}
+.protect-card p{color:var(--muted);font-size:0.83rem}
+
+.dash-preview{background:var(--card);border:1px solid var(--border);border-radius:24px;overflow:hidden;margin-top:60px;box-shadow:0 40px 100px rgba(0,0,0,0.5)}
+.dash-bar{background:#0a0f1e;padding:14px 20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border)}
+.dash-dots{display:flex;gap:7px}
+.dot{width:12px;height:12px;border-radius:50%}
+.dot.r{background:#ff5f57}.dot.y{background:#ffbd2e}.dot.g{background:#28ca41}
+.dash-url{background:var(--card2);border:1px solid var(--border);color:var(--muted);padding:5px 16px;border-radius:6px;font-size:0.8rem;font-family:'JetBrains Mono',monospace;margin-right:auto}
+.dash-inner{display:grid;grid-template-columns:220px 1fr;min-height:420px}
+.dash-sidebar{background:var(--surface);border-left:1px solid var(--border);padding:20px 0}
+.dash-nav-item{padding:11px 20px;font-size:0.88rem;font-weight:600;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:10px;color:var(--muted)}
+.dash-nav-item:hover,.dash-nav-item.active{background:rgba(88,101,242,0.12);color:var(--text);border-left:3px solid var(--accent)}
+.dash-nav-label{font-size:0.68rem;font-weight:700;color:var(--muted);padding:16px 20px 6px;letter-spacing:1px;text-transform:uppercase}
+.dash-content{padding:30px}
+.dash-content-title{font-size:1.2rem;font-weight:700;margin-bottom:20px}
+.dash-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px}
+.dash-mini-card{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:18px}
+.dash-mini-num{font-size:1.6rem;font-weight:900;display:block}
+.dash-mini-label{font-size:0.78rem;color:var(--muted)}
+.dash-toggles{display:flex;flex-direction:column;gap:12px}
+.dash-toggle-row{display:flex;align-items:center;justify-content:space-between;background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:14px 18px}
+.dash-toggle-name{font-size:0.9rem;font-weight:600}
+.dash-toggle-desc{font-size:0.78rem;color:var(--muted)}
+.toggle{width:44px;height:24px;border-radius:100px;position:relative;cursor:pointer;transition:background 0.3s;background:var(--border);border:none}
+.toggle.on{background:var(--accent)}
+.toggle::after{content:'';position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform 0.3s}
+.toggle.on::after{transform:translateX(-20px)}
+
+.cta-section{text-align:center;padding:120px 5%;background:linear-gradient(135deg,rgba(88,101,242,0.1),rgba(0,212,255,0.05));border-top:1px solid var(--border)}
+.cta-section h2{font-size:clamp(2rem,5vw,3.5rem);font-weight:900;margin-bottom:16px}
+.cta-section p{color:var(--muted);margin-bottom:40px;font-size:1.05rem}
+
+footer{background:var(--surface);border-top:1px solid var(--border);padding:40px 5%;text-align:center;position:relative;z-index:1}
+.footer-logo{font-size:1.2rem;font-weight:900;margin-bottom:12px}
+.footer-links{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
+.footer-links a{color:var(--muted);text-decoration:none;font-size:0.88rem;font-weight:600;transition:color 0.2s}
+.footer-links a:hover{color:var(--accent2)}
+.footer-copy{color:var(--muted);font-size:0.82rem}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.fade-up{opacity:0;transform:translateY(30px);transition:all 0.65s ease}
+.fade-up.visible{opacity:1;transform:translateY(0)}
+
+[dir="ltr"] .stat-item{border-left:none;border-right:1px solid var(--border)}
+[dir="ltr"] .stat-item:last-child{border-right:none}
+[dir="ltr"] .ticket-step:hover{transform:translateX(5px)}
+[dir="ltr"] .dash-inner{grid-template-columns:1fr 220px}
+[dir="ltr"] .dash-sidebar{border-left:none;border-right:1px solid var(--border)}
+[dir="ltr"] .dash-nav-item:hover,[dir="ltr"] .dash-nav-item.active{border-left:none;border-right:3px solid var(--accent)}
+[dir="ltr"] .section-tag::before{display:none}
+[dir="ltr"] .section-tag::after{content:'';width:20px;height:2px;background:var(--accent2)}
+[dir="ltr"] .demo-embed{border-right:none;border-left:4px solid var(--green)}
+
+@media(max-width:900px){
+  nav{padding:14px 4%}
+  .nav-links{display:none}
+  .stats-bar{flex-wrap:wrap}
+  .stat-item{flex:1 1 50%}
+  .ticket-wrap{grid-template-columns:1fr}
+  .dash-inner{grid-template-columns:1fr}
+  .dash-sidebar{display:none}
+  .dash-cards{grid-template-columns:1fr 1fr}
+}
+@media(max-width:600px){
+  .hero h1{font-size:2.4rem}
+  .stats-bar{flex-direction:column}
+  .stat-item{border-left:none;border-top:1px solid var(--border)}
+  .dash-cards{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="bg-orb1"></div>
+<div class="bg-orb2"></div>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">
+    <div class="logo-box">⚡</div>
+    <span>Xtra System</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#features" data-ar="المميزات" data-en="Features">المميزات</a></li>
+    <li><a href="#commands" data-ar="الأوامر" data-en="Commands">الأوامر</a></li>
+    <li><a href="#ticket" data-ar="التكتات" data-en="Tickets">التكتات</a></li>
+    <li><a href="#protection" data-ar="الحماية" data-en="Protection">الحماية</a></li>
+    <li><a href="#dashboard" data-ar="الداشبورد" data-en="Dashboard">الداشبورد</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="lang-btn" onclick="toggleLang()">🌐 English</button>
+    <a class="nav-cta" href="https://discord.com/oauth2/authorize?client_id=1297418193236660284" target="_blank" data-ar="أضف البوت" data-en="Add Bot">أضف البوت</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">
+    <span class="pulse-dot"></span>
+    <span data-ar="البوت شغال الآن • 100+ سيرفر نشط" data-en="Bot Online Now • 100+ Active Servers">البوت شغال الآن • 100+ سيرفر نشط</span>
+  </div>
+  <h1>
+    <span data-ar="البوت اللي" data-en="The Bot That">البوت اللي</span><br/>
+    <span class="gradient-text">Xtra System</span><br/>
+    <span data-ar="يغير كل شي" data-en="Changes Everything">يغير كل شي</span>
+  </h1>
+  <p data-ar="بوت ديسكورد متطور بأكثر من 100 أمر — إدارة، حماية، تكتات، ترحيب، وأكثر. كل ما يحتاجه سيرفرك في مكان واحد." data-en="An advanced Discord bot with 100+ commands — moderation, protection, tickets, welcome, and more. Everything your server needs in one place.">
+    بوت ديسكورد متطور بأكثر من 100 أمر — إدارة، حماية، تكتات، ترحيب، وأكثر. كل ما يحتاجه سيرفرك في مكان واحد.
+  </p>
+  <div class="hero-btns">
+    <a class="btn-primary" href="https://discord.com/oauth2/authorize?client_id=1297418193236660284" target="_blank">
+      ⚡ <span data-ar="أضف للسيرفر" data-en="Add to Server">أضف للسيرفر</span>
+    </a>
+    <a class="btn-secondary" href="https://discord.gg/HumrGPCzU" target="_blank">
+      💬 <span data-ar="سيرفر الدعم" data-en="Support Server">سيرفر الدعم</span>
+    </a>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar fade-up">
+  <div class="stat-item">
+    <span class="stat-num" id="s1">0</span>
+    <span class="stat-label" data-ar="أمر متاح" data-en="Commands">أمر متاح</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num" id="s2">0</span>
+    <span class="stat-label" data-ar="سيرفر نشط" data-en="Active Servers">سيرفر نشط</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num" id="s3">0</span>
+    <span class="stat-label" data-ar="مستخدم" data-en="Users">مستخدم</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num">99.9%</span>
+    <span class="stat-label" data-ar="وقت التشغيل" data-en="Uptime">وقت التشغيل</span>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section id="features" style="padding-top:120px">
+  <div class="text-center fade-up">
+    <div class="section-tag" data-ar="المميزات" data-en="Features">المميزات</div>
+    <h2 data-ar="كل شي تحتاجه في بوت واحد" data-en="Everything You Need in One Bot">كل شي تحتاجه في بوت واحد</h2>
+    <p class="section-sub" data-ar="من الإدارة للترفيه، Xtra System يغطي كل جانب من جوانب إدارة سيرفرك باحترافية" data-en="From moderation to fun, Xtra System covers every aspect of managing your server professionally">من الإدارة للترفيه، Xtra System يغطي كل جانب من جوانب إدارة سيرفرك باحترافية</p>
+  </div>
+  <div class="features-grid fade-up">
+    <div class="feature-card">
+      <div class="feat-icon red">🛡️</div>
+      <h3 data-ar="حماية متقدمة" data-en="Advanced Protection">حماية متقدمة</h3>
+      <p data-ar="Anti-raid، anti-spam، anti-link، anti-nuke وأكثر. سيرفرك محمي 24/7 من أي تهديد" data-en="Anti-raid, anti-spam, anti-link, anti-nuke and more. Your server is protected 24/7 from any threat">Anti-raid، anti-spam، anti-link، anti-nuke وأكثر. سيرفرك محمي 24/7 من أي تهديد</p>
+    </div>
+    <div class="feature-card">
+      <div class="feat-icon green">🎫</div>
+      <h3 data-ar="نظام تكتات متكامل" data-en="Full Ticket System">نظام تكتات متكامل</h3>
+      <p data-ar="تكتات مع فئات مخصصة، لوج، ترانسكريبت تلقائي، وإدارة كاملة من لوحة التحكم" data-en="Tickets with custom categories, logs, auto transcript, and full management from the dashboard">تكتات مع فئات مخصصة، لوج، ترانسكريبت تلقائي، وإدارة كاملة من لوحة التحكم</p>
+    </div>
+    <div class="feature-card">
+      <div class="feat-icon purple">⚔️</div>
+      <h3 data-ar="إدارة احترافية" data-en="Professional Moderation">إدارة احترافية</h3>
+      <p data-ar="Ban، kick، mute، warn، timeout وسجل كامل لكل العقوبات مع السبب والمدة والمشرف" data-en="Ban, kick, mute, warn, timeout with full logs including reason, duration, and moderator">Ban، kick، mute، warn، timeout وسجل كامل لكل العقوبات مع السبب والمدة والمشرف</p>
+    </div>
+    <div class="feature-card">
+      <div class="feat-icon cyan">👋</div>
+      <h3 data-ar="ترحيب وتوديع" data-en="Welcome & Goodbye">ترحيب وتوديع</h3>
+      <p data-ar="رسائل ترحيب مخصصة مع صور ديناميكية وبطاقات احترافية لكل عضو جديد في السيرفر" data-en="Custom welcome messages with dynamic images and professional cards for every new member">رسائل ترحيب مخصصة مع صور ديناميكية وبطاقات احترافية لكل عضو جديد في السيرفر</p>
+    </div>
+    <div class="feature-card">
+      <div class="feat-icon gold">🎭</div>
+      <h3 data-ar="أدوار تلقائية" data-en="Auto Roles">أدوار تلقائية</h3>
+      <p data-ar="أدوار تلقائية عند الانضمام، ريأكشن رول، وأدوار بناءً على مستوى النشاط في السيرفر" data-en="Auto roles on join, reaction roles, and level-based roles for active members">أدوار تلقائية عند الانضمام، ريأكشن رول، وأدوار بناءً على مستوى النشاط في السيرفر</p>
+    </div>
+    <div class="feature-card">
+      <div class="feat-icon pink">📊</div>
+      <h3 data-ar="إحصائيات مباشرة" data-en="Live Statistics">إحصائيات مباشرة</h3>
+      <p data-ar="قنوات إحصائيات تتحدث تلقائياً تعرض عدد الأعضاء، البوتات، والقنوات في الوقت الفعلي" data-en="Auto-updating stat channels showing member count, bots, and channels in real time">قنوات إحصائيات تتحدث تلقائياً تعرض عدد الأعضاء، البوتات، والقنوات في الوقت الفعلي</p>
+    </div>
+  </div>
+</section>
+
+<!-- COMMANDS -->
+<section id="commands" class="commands-section">
+  <div class="fade-up">
+    <div class="section-tag" data-ar="الأوامر" data-en="Commands">الأوامر</div>
+    <h2 data-ar="أكثر من 100 أمر قوي" data-en="100+ Powerful Commands">أكثر من 100 أمر قوي</h2>
+    <p class="section-sub" data-ar="كل أمر تحتاجه لإدارة سيرفرك باحترافية تامة" data-en="Every command you need to manage your server like a pro">كل أمر تحتاجه لإدارة سيرفرك باحترافية تامة</p>
+    <div class="cmd-filter" id="cmdFilter">
+      <button class="filter-btn active" onclick="filterCmds('all',this)" data-ar="الكل" data-en="All">الكل</button>
+      <button class="filter-btn" onclick="filterCmds('mod',this)" data-ar="الإدارة" data-en="Moderation">الإدارة</button>
+      <button class="filter-btn" onclick="filterCmds('protect',this)" data-ar="الحماية" data-en="Protection">الحماية</button>
+      <button class="filter-btn" onclick="filterCmds('ticket',this)" data-ar="التكتات" data-en="Tickets">التكتات</button>
+      <button class="filter-btn" onclick="filterCmds('admin',this)" data-ar="الأدمن" data-en="Admin">الأدمن</button>
+      <button class="filter-btn" onclick="filterCmds('info',this)" data-ar="المعلومات" data-en="Info">المعلومات</button>
+      <button class="filter-btn" onclick="filterCmds('fun',this)" data-ar="الترفيه" data-en="Fun">الترفيه</button>
+    </div>
+    <div class="commands-grid" id="cmdGrid"></div>
+  </div>
+</section>
+
+<!-- TICKET -->
+<section id="ticket">
+  <div class="fade-up">
+    <div class="section-tag" data-ar="نظام التكتات" data-en="Ticket System">نظام التكتات</div>
+    <h2 data-ar="دعم فني منظم ومتكامل" data-en="Organized & Integrated Support">دعم فني منظم ومتكامل</h2>
+  </div>
+  <div class="ticket-wrap fade-up">
+    <div class="ticket-steps">
+      <div class="ticket-step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h4 data-ar="إعداد نظام التكتات" data-en="Setup Ticket System">إعداد نظام التكتات</h4>
+          <p data-ar="استخدم /ticket setup لإنشاء قناة التكتات مع رسالة embed احترافية وزر مخصص" data-en="Use /ticket setup to create the ticket channel with a professional embed and custom button">استخدم /ticket setup لإنشاء قناة التكتات مع رسالة embed احترافية وزر مخصص</p>
+        </div>
+      </div>
+      <div class="ticket-step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h4 data-ar="فتح تكت جديد" data-en="Open New Ticket">فتح تكت جديد</h4>
+          <p data-ar="الأعضاء يضغطون زر لفتح تكت خاص بهم في ثواني مع اختيار الفئة المناسبة" data-en="Members click a button to open their own private ticket in seconds with category selection">الأعضاء يضغطون زر لفتح تكت خاص بهم في ثواني مع اختيار الفئة المناسبة</p>
+        </div>
+      </div>
+      <div class="ticket-step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h4 data-ar="إدارة التكت" data-en="Manage Ticket">إدارة التكت</h4>
+          <p data-ar="المشرفون يتعاملون مع التكت، يضيفون أعضاء، يحولون، أو يغلقونه" data-en="Staff handle the ticket, add members, transfer, or close it">المشرفون يتعاملون مع التكت، يضيفون أعضاء، يحولون، أو يغلقونه</p>
+        </div>
+      </div>
+      <div class="ticket-step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <h4 data-ar="ترانسكريبت تلقائي" data-en="Auto Transcript">ترانسكريبت تلقائي</h4>
+          <p data-ar="عند الإغلاق يتم حفظ المحادثة كاملة وإرسالها للمستخدم وقناة اللوج" data-en="On close, the full conversation is saved and sent to the user and log channel">عند الإغلاق يتم حفظ المحادثة كاملة وإرسالها للمستخدم وقناة اللوج</p>
+        </div>
+      </div>
+    </div>
+    <div class="ticket-demo">
+      <div class="demo-header">
+        <span>🎫</span>
+        <span style="font-weight:700;font-size:0.95rem"># ticket-support</span>
+        <span class="demo-badge">LIVE DEMO</span>
+      </div>
+      <div class="demo-body">
+        <div class="demo-embed">
+          <div class="demo-embed-title">🎫 <span data-ar="نظام الدعم الفني" data-en="Support System">نظام الدعم الفني</span> — Xtra System</div>
+          <div class="demo-embed-desc" data-ar="اضغط على الزر أدناه لفتح تكت دعم فني خاص بك. سيتم إنشاء قناة خاصة لمساعدتك بأسرع وقت." data-en="Click the button below to open a private support ticket. A private channel will be created to help you ASAP.">اضغط على الزر أدناه لفتح تكت دعم فني خاص بك. سيتم إنشاء قناة خاصة لمساعدتك بأسرع وقت.</div>
+        </div>
+        <div class="demo-btn-row">
+          <button class="demo-btn" id="ticketBtn" onclick="demoTicket()">🎫 <span data-ar="فتح تكت" data-en="Open Ticket">فتح تكت</span></button>
+          <button class="demo-btn ghost">📋 <span data-ar="تكتاتي" data-en="My Tickets">تكتاتي</span></button>
+        </div>
+        <div id="ticketResult" style="margin-top:14px;display:none;background:rgba(67,181,129,0.1);border:1px solid var(--green);border-radius:8px;padding:12px;font-size:0.85rem;color:var(--green)">
+          ✅ <span data-ar="تم إنشاء تكتك في #ticket-1001 !" data-en="Your ticket was created in #ticket-1001 !">تم إنشاء تكتك في #ticket-1001 !</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROTECTION -->
+<section id="protection" style="background:var(--surface)">
+  <div class="text-center fade-up">
+    <div class="section-tag" data-ar="الحماية" data-en="Protection">الحماية</div>
+    <h2 data-ar="درع حماية متكامل لسيرفرك" data-en="Complete Shield for Your Server">درع حماية متكامل لسيرفرك</h2>
+    <p class="section-sub" data-ar="أنظمة حماية متعددة تعمل معاً لإبقاء سيرفرك آمناً من أي تهديد في أي وقت" data-en="Multiple protection systems working together to keep your server safe from any threat at any time">أنظمة حماية متعددة تعمل معاً لإبقاء سيرفرك آمناً من أي تهديد في أي وقت</p>
+  </div>
+  <div class="protect-grid fade-up">
+    <div class="protect-card">
+      <span class="protect-icon">🚨</span>
+      <h3>Anti-Raid</h3>
+      <p data-ar="يكتشف ويوقف هجمات الريد تلقائياً بحظر من يتدفقون بسرعة للسيرفر" data-en="Detects and stops raid attacks by blocking fast-joining members automatically">يكتشف ويوقف هجمات الريد تلقائياً بحظر من يتدفقون بسرعة للسيرفر</p>
+    </div>
+    <div class="protect-card">
+      <span class="protect-icon">🔇</span>
+      <h3>Anti-Spam</h3>
+      <p data-ar="يمنع إرسال رسائل متكررة ويعاقب المخالفين تلقائياً بدون تدخل مشرف" data-en="Prevents repeated messages and auto-punishes violators without staff intervention">يمنع إرسال رسائل متكررة ويعاقب المخالفين تلقائياً بدون تدخل مشرف</p>
+    </div>
+    <div class="protect-card">
+      <span class="protect-icon">🔗</span>
+      <h3>Anti-Link</h3>
+      <p data-ar="يحذف الروابط والإعلانات غير المصرح بها مع قائمة بيضاء مخصصة" data-en="Deletes unauthorized links and ads with a customizable whitelist">يحذف الروابط والإعلانات غير المصرح بها مع قائمة بيضاء مخصصة</p>
+    </div>
+    <div class="protect-card">
+      <span class="protect-icon">🤖</span>
+      <h3>Anti-Bot</h3>
+      <p data-ar="يمنع إضافة بوتات بدون إذن الأدمن مع إشعار فوري وحذف البوت" data-en="Prevents adding bots without admin permission with instant notification and bot removal">يمنع إضافة بوتات بدون إذن الأدمن مع إشعار فوري وحذف البوت</p>
+    </div>
+    <div class="protect-card">
+      <span class="protect-icon">💣</span>
+      <h3>Anti-Nuke</h3>
+      <p data-ar="يحمي السيرفر من حذف القنوات والأدوار بشكل جماعي ويعاقب المسؤول فوراً" data-en="Protects against mass channel/role deletion and instantly punishes the responsible">يحمي السيرفر من حذف القنوات والأدوار بشكل جماعي ويعاقب المسؤول فوراً</p>
+    </div>
+    <div class="protect-card">
+      <span class="protect-icon">🚫</span>
+      <h3>Anti-Bad-Words</h3>
+      <p data-ar="فلتر ذكي للكلمات المحظورة مع قائمة مخصصة يحددها أدمن كل سيرفر" data-en="Smart filter for banned words with a custom list set by each server's admin">فلتر ذكي للكلمات المحظورة مع قائمة مخصصة يحددها أدمن كل سيرفر</p>
+    </div>
+    <div class="protect-card">
+      <span class="protect-icon">🔒</span>
+      <h3>Server Lockdown</h3>
+      <p data-ar="قفل جميع قنوات السيرفر في حالة الطوارئ بأمر واحد سريع" data-en="Lock all server channels in emergencies with a single quick command">قفل جميع قنوات السيرفر في حالة الطوارئ بأمر واحد سريع</p>
+    </div>
+    <div class="protect-card">
+      <span class="protect-icon">📋</span>
+      <h3>Logs System</h3>
+      <p data-ar="سجل كامل لكل الأحداث: حذف رسائل، تعديل، كيك، باند، تغييرات السيرفر وأكثر" data-en="Full log of all events: deleted/edited messages, kicks, bans, server changes, and more">سجل كامل لكل الأحداث: حذف رسائل، تعديل، كيك، باند، تغييرات السيرفر وأكثر</p>
+    </div>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section id="dashboard">
+  <div class="text-center fade-up">
+    <div class="section-tag" data-ar="لوحة التحكم" data-en="Dashboard">لوحة التحكم</div>
+    <h2 data-ar="تحكم بكل شي من الموقع" data-en="Control Everything from the Website">تحكم بكل شي من الموقع</h2>
+    <p class="section-sub" data-ar="لوحة تحكم ويب احترافية — سجّل دخول بحساب Discord وابدأ تتحكم بإعدادات البوت بسهولة تامة" data-en="A professional web dashboard — login with Discord and start controlling your bot settings with ease">لوحة تحكم ويب احترافية — سجّل دخول بحساب Discord وابدأ تتحكم بإعدادات البوت بسهولة تامة</p>
+  </div>
+  <div class="dash-preview fade-up">
+    <div class="dash-bar">
+      <div class="dash-dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+      <div class="dash-url">xtra-system.com/dashboard</div>
+    </div>
+    <div class="dash-inner">
+      <div class="dash-content">
+        <div class="dash-content-title" data-ar="🛡️ إعدادات الحماية" data-en="🛡️ Protection Settings">🛡️ إعدادات الحماية</div>
+        <div class="dash-cards">
+          <div class="dash-mini-card">
+            <span class="dash-mini-num" style="color:var(--green)">ON</span>
+            <span class="dash-mini-label">Anti-Raid</span>
+          </div>
+          <div class="dash-mini-card">
+            <span class="dash-mini-num" style="color:var(--green)">ON</span>
+            <span class="dash-mini-label">Anti-Spam</span>
+          </div>
+          <div class="dash-mini-card">
+            <span class="dash-mini-num" style="color:var(--accent3)">OFF</span>
+            <span class="dash-mini-label">Anti-Link</span>
+          </div>
+        </div>
+        <div class="dash-toggles">
+          <div class="dash-toggle-row">
+            <div>
+              <div class="dash-toggle-name">🚨 Anti-Raid</div>
+              <div class="dash-toggle-desc" data-ar="حماية من هجمات الريد" data-en="Protection from raid attacks">حماية من هجمات الريد</div>
+            </div>
+            <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+          </div>
+          <div class="dash-toggle-row">
+            <div>
+              <div class="dash-toggle-name">🔗 Anti-Link</div>
+              <div class="dash-toggle-desc" data-ar="منع الروابط غير المصرح بها" data-en="Block unauthorized links">منع الروابط غير المصرح بها</div>
+            </div>
+            <button class="toggle" onclick="this.classList.toggle('on')"></button>
+          </div>
+          <div class="dash-toggle-row">
+            <div>
+              <div class="dash-toggle-name">🎫 <span data-ar="نظام التكتات" data-en="Ticket System">نظام التكتات</span></div>
+              <div class="dash-toggle-desc" data-ar="تفعيل وإدارة التكتات" data-en="Enable and manage tickets">تفعيل وإدارة التكتات</div>
+            </div>
+            <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+          </div>
+          <div class="dash-toggle-row">
+            <div>
+              <div class="dash-toggle-name">👋 <span data-ar="رسائل الترحيب" data-en="Welcome Messages">رسائل الترحيب</span></div>
+              <div class="dash-toggle-desc" data-ar="ترحيب بكل عضو جديد" data-en="Welcome every new member">ترحيب بكل عضو جديد</div>
+            </div>
+            <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+          </div>
+        </div>
+      </div>
+      <div class="dash-sidebar">
+        <div class="dash-nav-label" data-ar="القائمة" data-en="Menu">القائمة</div>
+        <div class="dash-nav-item active" onclick="setDashNav(this)">📊 <span data-ar="الإحصائيات" data-en="Statistics">الإحصائيات</span></div>
+        <div class="dash-nav-item" onclick="setDashNav(this)">🛡️ <span data-ar="الحماية" data-en="Protection">الحماية</span></div>
+        <div class="dash-nav-item" onclick="setDashNav(this)">🎫 <span data-ar="التكتات" data-en="Tickets">التكتات</span></div>
+        <div class="dash-nav-item" onclick="setDashNav(this)">👋 <span data-ar="الترحيب" data-en="Welcome">الترحيب</span></div>
+        <div class="dash-nav-item" onclick="setDashNav(this)">⚔️ <span data-ar="الإدارة" data-en="Moderation">الإدارة</span></div>
+        <div class="dash-nav-item" onclick="setDashNav(this)">🎭 <span data-ar="الأدوار" data-en="Roles">الأدوار</span></div>
+        <div class="dash-nav-label" data-ar="الإعدادات" data-en="Settings">الإعدادات</div>
+        <div class="dash-nav-item" onclick="setDashNav(this)">⚙️ <span data-ar="عام" data-en="General">عام</span></div>
+        <div class="dash-nav-item" onclick="setDashNav(this)">📝 <span data-ar="السجلات" data-en="Logs">السجلات</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="fade-up">
+    <h2 data-ar="جاهز تبدأ؟" data-en="Ready to Start?">جاهز تبدأ؟</h2>
+    <p data-ar="أضف Xtra System لسيرفرك الآن وجرب أكثر من 100 أمر مجاناً" data-en="Add Xtra System to your server now and try 100+ commands for free">أضف Xtra System لسيرفرك الآن وجرب أكثر من 100 أمر مجاناً</p>
+    <div class="hero-btns" style="justify-content:center">
+      <a class="btn-primary" href="https://discord.com/oauth2/authorize?client_id=1297418193236660284" target="_blank">
+        ⚡ <span data-ar="أضف البوت مجاناً" data-en="Add Bot for Free">أضف البوت مجاناً</span>
+      </a>
+      <a class="btn-secondary" href="https://discord.gg/HumrGPCzU" target="_blank">
+        💬 <span data-ar="انضم لسيرفر الدعم" data-en="Join Support Server">انضم لسيرفر الدعم</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">⚡ Xtra System</div>
+  <div class="footer-links">
+    <a href="https://discord.com/oauth2/authorize?client_id=1297418193236660284" target="_blank" data-ar="أضف البوت" data-en="Add Bot">أضف البوت</a>
+    <a href="https://discord.gg/HumrGPCzU" target="_blank" data-ar="سيرفر الدعم" data-en="Support">سيرفر الدعم</a>
+    <a href="#commands" data-ar="الأوامر" data-en="Commands">الأوامر</a>
+    <a href="#dashboard" data-ar="لوحة التحكم" data-en="Dashboard">لوحة التحكم</a>
+  </div>
+  <div class="footer-copy" data-ar="© 2025 Xtra System — جميع الحقوق محفوظة" data-en="© 2025 Xtra System — All rights reserved">© 2025 Xtra System — جميع الحقوق محفوظة</div>
+</footer>
+
+<script>
+// ====== LANG ======
+let lang = 'ar';
+function toggleLang(){
+  lang = lang === 'ar' ? 'en' : 'ar';
+  const html = document.documentElement;
+  html.lang = lang;
+  html.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.querySelector('.lang-btn').textContent = lang === 'ar' ? '🌐 English' : '🌐 عربي';
+  document.querySelectorAll('[data-ar]').forEach(el => {
+    const v = lang === 'ar' ? el.dataset.ar : el.dataset.en;
+    if(v) el.textContent = v;
+  });
+  renderCommands(currentFilter);
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    if(btn.dataset.ar) btn.textContent = lang==='ar' ? btn.dataset.ar : btn.dataset.en;
+  });
+}
+
+// ====== COMMANDS ======
+const commands = [
+  {name:'ban',desc:{ar:'حظر عضو مع السبب والمدة',en:'Ban a member with reason and duration'},cat:'mod'},
+  {name:'kick',desc:{ar:'طرد عضو من السيرفر',en:'Kick a member from the server'},cat:'mod'},
+  {name:'mute',desc:{ar:'كتم عضو لمدة محددة',en:'Mute a member for a set time'},cat:'mod'},
+  {name:'unmute',desc:{ar:'إلغاء كتم عضو',en:'Unmute a member'},cat:'mod'},
+  {name:'warn',desc:{ar:'تحذير عضو مع حفظه في السجل',en:'Warn a member with a saved record'},cat:'mod'},
+  {name:'warnings',desc:{ar:'عرض كل تحذيرات عضو',en:'View all warnings for a member'},cat:'mod'},
+  {name:'clearwarn',desc:{ar:'مسح تحذيرات عضو',en:'Clear all warnings for a member'},cat:'mod'},
+  {name:'timeout',desc:{ar:'وضع عضو في timeout',en:'Put a member in timeout'},cat:'mod'},
+  {name:'unban',desc:{ar:'رفع الحظر عن عضو',en:'Unban a member'},cat:'mod'},
+  {name:'purge',desc:{ar:'حذف رسائل دفعة واحدة',en:'Delete messages in bulk'},cat:'mod'},
+  {name:'slowmode',desc:{ar:'تفعيل الوضع البطيء في القناة',en:'Enable slowmode in a channel'},cat:'mod'},
+  {name:'lock',desc:{ar:'قفل قناة ومنع الإرسال',en:'Lock a channel'},cat:'mod'},
+  {name:'unlock',desc:{ar:'فتح القناة المقفلة',en:'Unlock a locked channel'},cat:'mod'},
+  {name:'lockall',desc:{ar:'قفل جميع قنوات السيرفر',en:'Lock all server channels'},cat:'mod'},
+  {name:'unlockall',desc:{ar:'فتح جميع القنوات',en:'Unlock all channels'},cat:'mod'},
+  {name:'softban',desc:{ar:'باند ثم رفع فوري لمسح الرسائل',en:'Ban then immediately unban to delete messages'},cat:'mod'},
+  {name:'massban',desc:{ar:'حظر عدة أعضاء دفعة واحدة',en:'Ban multiple members at once'},cat:'mod'},
+  {name:'deafen',desc:{ar:'إلغاء سماع عضو في الفويس',en:'Deafen a member in voice'},cat:'mod'},
+  {name:'move',desc:{ar:'نقل عضو لقناة صوتية أخرى',en:'Move a member to another voice channel'},cat:'mod'},
+  {name:'nick',desc:{ar:'تغيير اسم مستعار لعضو',en:'Change a member nickname'},cat:'mod'},
+  {name:'antiraid',desc:{ar:'تفعيل/تعطيل نظام حماية الريد',en:'Enable/disable anti-raid protection'},cat:'protect'},
+  {name:'antispam',desc:{ar:'تفعيل/تعطيل مكافحة السبام',en:'Enable/disable anti-spam'},cat:'protect'},
+  {name:'antilink',desc:{ar:'تفعيل/تعطيل حجب الروابط',en:'Enable/disable link blocking'},cat:'protect'},
+  {name:'antibot',desc:{ar:'منع إضافة بوتات بدون إذن',en:'Prevent adding unauthorized bots'},cat:'protect'},
+  {name:'antinuke',desc:{ar:'حماية من الحذف الجماعي',en:'Protection from mass deletion'},cat:'protect'},
+  {name:'badwords add',desc:{ar:'إضافة كلمة للقائمة المحظورة',en:'Add a word to the banned list'},cat:'protect'},
+  {name:'badwords remove',desc:{ar:'حذف كلمة من القائمة المحظورة',en:'Remove a word from the banned list'},cat:'protect'},
+  {name:'whitelist',desc:{ar:'إضافة رابط للقائمة البيضاء',en:'Add a link to the whitelist'},cat:'protect'},
+  {name:'setlog',desc:{ar:'تحديد قناة السجلات',en:'Set the log channel'},cat:'protect'},
+  {name:'antimenstion',desc:{ar:'منع منشن الجماعي (@everyone)',en:'Block mass mentions (@everyone)'},cat:'protect'},
+  {name:'ticket setup',desc:{ar:'إعداد نظام التكتات',en:'Setup the ticket system'},cat:'ticket'},
+  {name:'ticket close',desc:{ar:'إغلاق التكت الحالي',en:'Close the current ticket'},cat:'ticket'},
+  {name:'ticket delete',desc:{ar:'حذف التكت نهائياً',en:'Delete the ticket permanently'},cat:'ticket'},
+  {name:'ticket add',desc:{ar:'إضافة عضو للتكت',en:'Add a member to the ticket'},cat:'ticket'},
+  {name:'ticket remove',desc:{ar:'إزالة عضو من التكت',en:'Remove a member from the ticket'},cat:'ticket'},
+  {name:'ticket transcript',desc:{ar:'حفظ نسخة من المحادثة',en:'Save a transcript of the conversation'},cat:'ticket'},
+  {name:'ticket claim',desc:{ar:'استلام التكت كمشرف',en:'Claim the ticket as staff'},cat:'ticket'},
+  {name:'ticket panel',desc:{ar:'إنشاء بانل تكتات مخصص',en:'Create a custom ticket panel'},cat:'ticket'},
+  {name:'ticket rename',desc:{ar:'تغيير اسم قناة التكت',en:'Rename the ticket channel'},cat:'ticket'},
+  {name:'ticket reopen',desc:{ar:'إعادة فتح تكت مغلق',en:'Reopen a closed ticket'},cat:'ticket'},
+  {name:'setup',desc:{ar:'إعداد البوت كاملاً',en:'Full bot setup'},cat:'admin'},
+  {name:'setwelcome',desc:{ar:'تخصيص رسالة الترحيب',en:'Customize welcome message'},cat:'admin'},
+  {name:'setgoodbye',desc:{ar:'تخصيص رسالة الوداع',en:'Customize goodbye message'},cat:'admin'},
+  {name:'autorole',desc:{ar:'دور تلقائي عند الانضمام',en:'Auto role on member join'},cat:'admin'},
+  {name:'embed',desc:{ar:'إنشاء رسالة Embed مخصصة',en:'Create a custom embed message'},cat:'admin'},
+  {name:'announce',desc:{ar:'إرسال إعلان لقناة',en:'Send announcement to a channel'},cat:'admin'},
+  {name:'setprefix',desc:{ar:'تغيير بادئة الأوامر',en:'Change command prefix'},cat:'admin'},
+  {name:'reactionrole',desc:{ar:'نظام أدوار بالريأكشن',en:'Reaction role system'},cat:'admin'},
+  {name:'statschannel',desc:{ar:'إنشاء قنوات إحصائيات',en:'Create statistics channels'},cat:'admin'},
+  {name:'say',desc:{ar:'البوت يتكلم بدلاً منك',en:'Bot speaks in your place'},cat:'admin'},
+  {name:'dm',desc:{ar:'إرسال رسالة خاصة لعضو',en:'Send DM to a member'},cat:'admin'},
+  {name:'userinfo',desc:{ar:'معلومات تفصيلية عن عضو',en:'Detailed info about a member'},cat:'info'},
+  {name:'serverinfo',desc:{ar:'معلومات كاملة عن السيرفر',en:'Full server information'},cat:'info'},
+  {name:'botinfo',desc:{ar:'معلومات البوت وإحصائياته',en:'Bot info and statistics'},cat:'info'},
+  {name:'roleinfo',desc:{ar:'معلومات عن دور معين',en:'Info about a specific role'},cat:'info'},
+  {name:'avatar',desc:{ar:'عرض صورة الملف الشخصي',en:'Display profile picture'},cat:'info'},
+  {name:'ping',desc:{ar:'فحص سرعة البوت',en:'Check bot speed'},cat:'info'},
+  {name:'uptime',desc:{ar:'وقت تشغيل البوت',en:'Bot uptime'},cat:'info'},
+  {name:'members',desc:{ar:'عدد أعضاء السيرفر',en:'Server member count'},cat:'info'},
+  {name:'8ball',desc:{ar:'اسأل الكرة السحرية',en:'Ask the magic 8ball'},cat:'fun'},
+  {name:'meme',desc:{ar:'ميم عشوائي من الإنترنت',en:'Random meme from the internet'},cat:'fun'},
+  {name:'joke',desc:{ar:'نكتة عشوائية',en:'Random joke'},cat:'fun'},
+  {name:'rps',desc:{ar:'حجر ورقة مقص',en:'Rock paper scissors'},cat:'fun'},
+  {name:'flip',desc:{ar:'رمي عملة معدنية',en:'Flip a coin'},cat:'fun'},
+  {name:'roll',desc:{ar:'رمي نرد مخصص',en:'Roll custom dice'},cat:'fun'},
+  {name:'quote',desc:{ar:'اقتباس عشوائي ملهم',en:'Random inspirational quote'},cat:'fun'},
+  {name:'hack',desc:{ar:'هجوم وهمي مضحك',en:'Funny fake hack'},cat:'fun'},
+];
+
+const catTags={mod:'tag-mod',protect:'tag-protect',ticket:'tag-ticket',admin:'tag-admin',info:'tag-info',fun:'tag-fun'};
+const catNames={
+  mod:{ar:'إدارة',en:'Moderation'},
+  protect:{ar:'حماية',en:'Protection'},
+  ticket:{ar:'تكتات',en:'Tickets'},
+  admin:{ar:'أدمن',en:'Admin'},
+  info:{ar:'معلومات',en:'Info'},
+  fun:{ar:'ترفيه',en:'Fun'}
+};
+
+let currentFilter = 'all';
+function renderCommands(filter){
+  currentFilter = filter;
+  const grid = document.getElementById('cmdGrid');
+  const list = filter==='all' ? commands : commands.filter(c=>c.cat===filter);
+  grid.innerHTML = list.map(c=>`
+    <div class="cmd-card">
+      <div class="cmd-name"><span class="cmd-prefix">/</span>${c.name}</div>
+      <div class="cmd-desc">${c.desc[lang]||c.desc.ar}</div>
+      <span class="cmd-tag ${catTags[c.cat]}">${catNames[c.cat][lang]}</span>
+    </div>
+  `).join('');
+}
+function filterCmds(cat,btn){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCommands(cat);
+}
+renderCommands('all');
+
+// ====== COUNTERS ======
+function animCounter(el,target,suf=''){
+  let v=0;const step=Math.max(1,Math.ceil(target/80));
+  const t=setInterval(()=>{v=Math.min(v+step,target);el.textContent=v.toLocaleString()+suf;if(v>=target)clearInterval(t);},25);
+}
+
+// ====== SCROLL OBSERVER ======
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('visible');
+      if(e.target.classList.contains('stats-bar')&&!e.target.dataset.done){
+        e.target.dataset.done='1';
+        animCounter(document.getElementById('s1'),100,'+');
+        animCounter(document.getElementById('s2'),500,'+');
+        animCounter(document.getElementById('s3'),50000,'+');
+      }
+    }
+  });
+},{threshold:0.12});
+document.querySelectorAll('.fade-up,.stats-bar').forEach(el=>obs.observe(el));
+
+// ====== DASH NAV ======
+function setDashNav(el){
+  document.querySelectorAll('.dash-nav-item').forEach(i=>i.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ====== TICKET DEMO ======
+function demoTicket(){
+  const r=document.getElementById('ticketResult');
+  r.style.display='block';
+  setTimeout(()=>r.style.display='none',3000);
+}
+</script>
+</body>
+</html>
